@@ -11,12 +11,12 @@ const {
   CASHBACK_PERCENT,
   localDate,
   MESSAGES
-} = require("./public/validation.js");
+} = require("./shared/validation.mjs");
 const { DEFAULT_SETTINGS } = require("./db/seed.js");
-const { REGIONS, regionById, regionImage } = require("./public/regions.js");
+const { REGIONS, regionById, regionImage } = require("./shared/regions.mjs");
 
 const CATEGORIES = ["starter", "salad", "main", "dessert", "drink"];
-// Լուսանկարներ և մարզերի նկարազարդումներ (public/img/regions/*.svg)
+// Լուսանկարներ և մարզերի նկարազարդումներ (frontend/public/img/regions/*.svg)
 const IMAGES = ["cafe-bar.jpg", "cafe-interior.jpg", "cafe-table.jpg", "coffee-friends.jpg"]
   .concat(REGIONS.map((r) => regionImage(r.id)));
 const STATUSES = ["pending", "confirmed", "rejected", "cancelled"];
@@ -477,10 +477,10 @@ module.exports = function setupRestaurants(app, db, { requireUser, startSession,
     req.session.save((err) => (err ? next(err) : res.json({ ok: true })));
   });
 
-  // /admin էջը բացվում է միայն ադմինի համար, մնացածին ուղարկում ենք մուտքի էջ
+  // /admin էջը (React) բացվում է միայն ադմինի համար, մնացածին ուղարկում ենք մուտքի էջ
   function adminPage(req, res) {
     if (req.session.adminId === 1 && q.admin.get()) {
-      return res.sendFile(path.join(__dirname, "private", "admin.html"));
+      return res.sendFile(path.join(__dirname, "frontend", "dist", "index.html"));
     }
     res.redirect("/admin-login");
   }

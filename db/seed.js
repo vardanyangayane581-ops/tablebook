@@ -2,7 +2,7 @@
 // Բոլոր անունները, հասցեները և հեռախոսները հորինված են։
 // Ռեստորանները ավելացվում են միայն այն դեպքում, երբ restaurants աղյուսակը դատարկ է։
 
-const { REGIONS } = require("../public/regions.js");
+const { REGIONS } = require("../shared/regions.mjs");
 const { seedRegions } = require("./seed-regions.js");
 
 const DEFAULT_SETTINGS = {
