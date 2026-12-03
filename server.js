@@ -11,7 +11,7 @@ const {
   validateLogin,
   validateReservation,
   localDate
-} = require("./public/validation.js");
+} = require("./shared/validation.mjs");
 
 // ---------- Կարգավորումներ .env ֆայլից ----------
 
@@ -155,8 +155,13 @@ app.use(
   })
 );
 
-// extensions-ի շնորհիվ /login և /register հասցեները բացում են login.html-ը և register.html-ը
-app.use(express.static(path.join(__dirname, "public"), { extensions: ["html"] }));
+// React-ով հավաքված էջերը (frontend/dist)։ Հավաքելու համար՝ npm run build
+const DIST_DIR = path.join(__dirname, "frontend", "dist");
+const INDEX_HTML = path.join(DIST_DIR, "index.html");
+if (!fs.existsSync(INDEX_HTML)) {
+  console.warn("Ուշադրություն. frontend/dist-ը չկա։ Էջերը տեսնելու համար նախ գործարկեք «npm run build»։");
+}
+app.use(express.static(DIST_DIR, { index: false }));
 
 // Գրանցում
 app.post("/api/register", async (req, res, next) => {
@@ -286,6 +291,15 @@ require("./events.js")(db).routes(app, { requireUser, requireAdmin });
 // Չգտնված API երթուղի
 app.use("/api", (req, res) => {
   res.status(404).json({ errors: { form: "Այսպիսի հասցե չկա։" } });
+});
+
+// Մնացած բոլոր հասցեները (/, /login, /restaurants, ...) բացում են React հավելվածը,
+// իսկ թե որ էջը ցույց տալ, որոշում է React Router-ը
+app.get(/^\/(?!api\/).*/, (req, res, next) => {
+  if (!fs.existsSync(INDEX_HTML)) {
+    return res.status(503).type("text").send("Էջերը դեռ հավաքված չեն։ Գործարկեք «npm run build», ապա «npm start»։");
+  }
+  res.sendFile(INDEX_HTML, (err) => err && next(err));
 });
 
 // Սխալների մշակում. կոնսոլում գրում ենք միայն սխալի նկարագրությունը,

@@ -1,6 +1,6 @@
 // Սրճարանի սեղաններ, զբաղվածություն, ժամի փոփոխություն և ամրագրումների կառավարում ադմին վահանակից
 
-const { validateReservation, localDate, toMinutes, MESSAGES, BOOKING } = require("./public/validation.js");
+const { validateReservation, localDate, toMinutes, MESSAGES, BOOKING } = require("./shared/validation.mjs");
 
 const STATUSES = ["pending", "confirmed", "rejected", "cancelled"];
 const ACTIVE = ["pending", "confirmed"];

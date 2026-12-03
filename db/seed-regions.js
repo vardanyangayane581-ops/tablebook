@@ -3,7 +3,7 @@
 // հասցեները և հեռախոսները՝ հորինված։
 // Ավելացվում են մեկ անգամ (site_settings-ում նշվում է seed_regions_v1)
 
-const { regionOfCity, regionImage } = require("../public/regions.js");
+const { regionOfCity, regionImage } = require("../shared/regions.mjs");
 
 // Մենյուի ձևանմուշներ ըստ խոհանոցի՝ [բաժին, անուն, նկարագրություն, գին, էմոջի]
 const MENUS = {
