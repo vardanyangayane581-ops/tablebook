@@ -11,9 +11,9 @@ const {
   CASHBACK_PERCENT,
   localDate,
   MESSAGES
-} = require("./shared/validation.mjs");
+} = require("../shared/validation.mjs");
 const { DEFAULT_SETTINGS } = require("./db/seed.js");
-const { REGIONS, regionById, regionImage } = require("./shared/regions.mjs");
+const { REGIONS, regionById, regionImage } = require("../shared/regions.mjs");
 
 const CATEGORIES = ["starter", "salad", "main", "dessert", "drink"];
 // Լուսանկարներ և մարզերի նկարազարդումներ (frontend/public/img/regions/*.svg)
@@ -480,7 +480,7 @@ module.exports = function setupRestaurants(app, db, { requireUser, startSession,
   // /admin էջը (React) բացվում է միայն ադմինի համար, մնացածին ուղարկում ենք մուտքի էջ
   function adminPage(req, res) {
     if (req.session.adminId === 1 && q.admin.get()) {
-      return res.sendFile(path.join(__dirname, "frontend", "dist", "index.html"));
+      return res.sendFile(path.join(__dirname, "..", "frontend", "dist", "index.html"));
     }
     res.redirect("/admin-login");
   }
