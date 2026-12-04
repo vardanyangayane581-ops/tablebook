@@ -1,9 +1,10 @@
 node_modules/
 .env
-data/*.db
+backend/data/*.db
 .claude/
 .postman/
 postman/
 tablebook-react.zip
 react-frontend.patch
 frontend/style.backup.css
+frontend/dist/

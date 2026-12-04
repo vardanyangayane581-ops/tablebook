@@ -11,7 +11,7 @@ const {
   validateLogin,
   validateReservation,
   localDate
-} = require("./shared/validation.mjs");
+} = require("../shared/validation.mjs");
 
 // ---------- Կարգավորումներ .env ֆայլից ----------
 
@@ -156,7 +156,7 @@ app.use(
 );
 
 // React-ով հավաքված էջերը (frontend/dist)։ Հավաքելու համար՝ npm run build
-const DIST_DIR = path.join(__dirname, "frontend", "dist");
+const DIST_DIR = path.join(__dirname, "..", "frontend", "dist");
 const INDEX_HTML = path.join(DIST_DIR, "index.html");
 if (!fs.existsSync(INDEX_HTML)) {
   console.warn("Ուշադրություն. frontend/dist-ը չկա։ Էջերը տեսնելու համար նախ գործարկեք «npm run build»։");

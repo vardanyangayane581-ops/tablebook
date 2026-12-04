@@ -1,7 +1,7 @@
 // Երեկոների օրացույց՝ միջոցառումներ (կենդանի երաժշտություն, ջազ, ֆուտբոլ) և դրանց ամրագրումներ
 
-const { localDate, addDays, toMinutes, BOOKING, MESSAGES } = require("./shared/validation.mjs");
-const { KINDS } = require("./shared/event-kinds.mjs");
+const { localDate, addDays, toMinutes, BOOKING, MESSAGES } = require("../shared/validation.mjs");
+const { KINDS } = require("../shared/event-kinds.mjs");
 
 const KIND_IDS = KINDS.map((k) => k.id);
 // Միջոցառումը կարելի է ավելացնել առավելագույնը այսքան օր առաջ
