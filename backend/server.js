@@ -40,6 +40,11 @@ const DATA_DIR = path.join(__dirname, "data");
 const DB_PATH = path.join(DATA_DIR, "tablebook.db");
 const SCHEMA_PATH = path.join(__dirname, "db", "schema.sql");
 const BCRYPT_ROUNDS = 12;
+// Երևանի կոորդինատները Open-Meteo-ի հարցման համար
+const WEATHER_LAT = 40.18;
+const WEATHER_LON = 44.51;
+// Եղանակի պատասխանը հիշողության մեջ պահում ենք 10 րոպե
+const WEATHER_CACHE_MS = 10 * 60 * 1000;
 
 // ---------- Տվյալների բազա ----------
 
@@ -161,6 +166,62 @@ const INDEX_HTML = path.join(DIST_DIR, "index.html");
 if (!fs.existsSync(INDEX_HTML)) {
   console.warn("Ուշադրություն. frontend/dist-ը չկա։ Էջերը տեսնելու համար նախ գործարկեք «npm run build»։");
 }
+// ---------- Եղանակ (Open-Meteo) ----------
+
+const WEATHER_URL =
+  "https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER_LAT + "&longitude=" + WEATHER_LON +
+  "&current=temperature_2m,weather_code&timezone=Asia%2FYerevan";
+
+function weatherText(code) {
+  if (code === 0) return "Պարզ";
+  if (code === 1) return "Հիմնականում պարզ";
+  if (code === 2) return "Մասամբ ամպամած";
+  if (code === 3) return "Ամպամած";
+  if (code === 45 || code === 48) return "Մառախուղ";
+  if (code >= 51 && code <= 57) return "Մանր անձրև";
+  if (code >= 61 && code <= 67) return "Անձրև";
+  if (code >= 71 && code <= 77) return "Ձյուն";
+  if (code >= 80 && code <= 82) return "Տեղատարափ";
+  if (code >= 85 && code <= 86) return "Ձյան տեղումներ";
+  if (code >= 95 && code <= 99) return "Ամպրոպ";
+  return "Անհայտ եղանակ";
+}
+
+let weatherCache = null; // { data, savedAt }
+
+// Երևանի ընթացիկ եղանակը, մուտք պետք չէ
+app.get("/api/weather", async (req, res) => {
+  // Եթե պահված պատասխանը 10 րոպեից թարմ է, Open-Meteo-ին չենք դիմում
+  if (weatherCache && Date.now() - weatherCache.savedAt < WEATHER_CACHE_MS) {
+    return res.json(weatherCache.data);
+  }
+
+  try {
+    console.log("Open-Meteo հարցում");
+    // 5 վայրկյանից ավելի չենք սպասում Open-Meteo-ի պատասխանին
+    const response = await fetch(WEATHER_URL, { signal: AbortSignal.timeout(5000) });
+    if (response.status !== 200) throw new Error("HTTP " + response.status);
+
+    const json = await response.json();
+    const current = json && json.current;
+    if (!current || typeof current.temperature_2m !== "number" || typeof current.weather_code !== "number") {
+      throw new Error("պատասխանում չկան temperature_2m կամ weather_code");
+    }
+
+    const data = {
+      temperature: Math.round(current.temperature_2m),
+      text: weatherText(current.weather_code),
+      updatedAt: current.time
+    };
+    weatherCache = { data, savedAt: Date.now() }; // պահում ենք միայն հաջող պատասխանը
+    res.json(data);
+  } catch (err) {
+    console.error("Open-Meteo սխալ: " + (err.message.startsWith("HTTP ") ? err.message : err.name + " " + err.message));
+    // Open-Meteo-ն հասանելի չէ, սխալ պատասխան կամ timeout. սերվերը շարունակում է աշխատել
+    res.status(502).json({ error: "Եղանակի տվյալները հիմա հասանելի չեն" });
+  }
+});
+
 app.use(express.static(DIST_DIR, { index: false }));
 
 // Գրանցում

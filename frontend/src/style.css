@@ -2750,3 +2750,7 @@ input.step-value:focus { outline: none; border-color: var(--accent); background:
 @media (prefers-reduced-motion: reduce) {
   .contact-card, .contact-card:hover { transition: none; transform: none; }
 }
+/* Եղանակ */
+.hero p.weather-badge { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 14px; font-size: 16px; }
+.weather-badge a { font-size: 13px; color: inherit; opacity: 0.85; }
+@media (max-width: 760px) { .hero p.weather-badge { justify-content: center; } }
