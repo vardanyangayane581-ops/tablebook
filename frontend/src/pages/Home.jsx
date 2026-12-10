@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
+import WeatherBadge from '../components/WeatherBadge.jsx'
 import usePage from '../lib/usePage.js'
 import useSite from '../lib/useSite.js'
 import { getJSON } from '../lib/api.js'
@@ -51,6 +52,7 @@ export default function Home() {
           <p id="hero-text">
             {site.hero_text || 'Ընտրեք ռեստորանը, ծանոթացեք մենյուին, ավելացրեք սիրելի ուտեստները զամբյուղ և ամրագրեք մեկ քայլով։'}
           </p>
+          <WeatherBadge />
           <div className="hero-actions">
             <Link className="btn-pill primary" to="/restaurants">Դիտել ռեստորանները</Link>
             <Link className="btn-pill ghost" to="/book">Ամրագրել սեղան</Link>
